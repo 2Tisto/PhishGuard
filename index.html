@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  DÉMO PÉDAGOGIQUE PHISHGUARD — Club de cybersécurité
+  Usage interne / hackathon. Version SENSIBILISATION.
+  Aucun mot de passe n'est stocké ni transmis. Aucun backend.
+  À détruire après la présentation.
+  ============================================================
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accueil | Connexion - UNSTIM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --bleu:#0b4da2; --bleu-fonce:#083a7a; --vert:#1a7f37; --gris:#f4f6fa;
+  }
+  body{ font-family:"Segoe UI",Roboto,Arial,sans-serif; background:var(--gris); color:#1f2937; min-height:100vh; }
+  .wrap{ display:flex; min-height:100vh; }
+  /* Colonne formulaire */
+  .panel{ flex:1; display:flex; align-items:center; justify-content:center; padding:32px; }
+  .card{ width:100%; max-width:420px; background:#fff; border-radius:14px; box-shadow:0 10px 40px rgba(8,58,122,.12); padding:36px 32px; }
+  .brand{ text-align:center; margin-bottom:22px; }
+  .brand img{ max-width:220px; height:auto; }
+  .brand h1{ font-size:13px; font-weight:600; color:var(--bleu-fonce); margin-top:14px; line-height:1.4; text-transform:uppercase; letter-spacing:.3px; }
+  label{ display:block; font-size:13px; font-weight:600; color:#374151; margin:16px 0 6px; }
+  input[type=text],input[type=email],input[type=password]{
+    width:100%; padding:12px 14px; border:1px solid #d1d5db; border-radius:9px; font-size:15px; outline:none; transition:.15s;
+  }
+  input:focus{ border-color:var(--bleu); box-shadow:0 0 0 3px rgba(11,77,162,.15); }
+  .forgot{ display:block; text-align:right; font-size:12.5px; color:var(--bleu); margin-top:8px; text-decoration:none; }
+  .forgot:hover{ text-decoration:underline; }
+  .btn{ width:100%; margin-top:22px; padding:13px; border:0; border-radius:9px; background:var(--bleu); color:#fff; font-size:15px; font-weight:600; cursor:pointer; transition:.15s; }
+  .btn:hover{ background:var(--bleu-fonce); }
+  .note{ text-align:center; font-size:11.5px; color:#9ca3af; margin-top:20px; }
+  /* Colonne image */
+  .side{ flex:1; background:linear-gradient(135deg,var(--bleu),var(--bleu-fonce)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px; text-align:center; }
+  .side .ico{ font-size:64px; margin-bottom:24px; opacity:.9; }
+  .side blockquote{ font-size:20px; font-style:italic; line-height:1.5; max-width:420px; }
+  .side cite{ display:block; margin-top:18px; font-size:14px; font-style:normal; opacity:.85; }
+  @media(max-width:860px){ .side{ display:none; } }
+
+  /* ===== Révélation sensibilisation ===== */
+  .overlay{ position:fixed; inset:0; background:rgba(8,20,40,.96); color:#fff; display:none; align-items:center; justify-content:center; padding:24px; z-index:50; animation:fade .3s ease; }
+  .overlay.show{ display:flex; }
+  @keyframes fade{ from{opacity:0} to{opacity:1} }
+  .reveal{ max-width:560px; text-align:center; }
+  .reveal .big{ font-size:60px; margin-bottom:10px; }
+  .reveal h2{ font-size:26px; color:#ffd43b; margin-bottom:14px; }
+  .reveal p{ font-size:16px; line-height:1.6; margin-bottom:14px; color:#e5e7eb; }
+  .counter{ display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px 26px; margin:10px 0 22px; }
+  .counter .n{ font-size:40px; font-weight:800; color:#ff6b6b; display:block; }
+  .counter .lbl{ font-size:13px; color:#cbd5e1; }
+  .tips{ text-align:left; background:rgba(255,255,255,.06); border-radius:12px; padding:18px 22px; margin-bottom:22px; }
+  .tips h3{ font-size:15px; color:#8ce99a; margin-bottom:10px; }
+  .tips li{ font-size:14px; line-height:1.7; margin-left:18px; color:#e5e7eb; }
+  .again{ background:#1a7f37; color:#fff; border:0; border-radius:9px; padding:12px 24px; font-size:14px; font-weight:600; cursor:pointer; }
+  .again:hover{ background:#146c2e; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="card">
+        <div class="brand">
+          <img src="unstim_banner.png" alt="UNSTIM" onerror="this.style.display='none'">
+          <h1>Université Nationale des Sciences, Technologies, Ingénierie et Mathématiques</h1>
+        </div>
+        <form id="loginForm" autocomplete="off">
+          <label for="email">Email</label>
+          <input type="text" id="email" name="email" placeholder="Votre identifiant ou email" required>
+          <label for="pwd">Mot de passe</label>
+          <input type="password" id="pwd" name="pwd" placeholder="Votre mot de passe" required>
+          <a href="#" class="forgot" onclick="return false;">Mot de passe oublié ?</a>
+          <button type="submit" class="btn">Se connecter avec Keycloak</button>
+        </form>
+        <p class="note">Plateforme de gestion des étudiants de l'UNSTIM</p>
+      </div>
+    </div>
+    <div class="side">
+      <div class="ico">🎓</div>
+      <blockquote>« L'éducation est l'arme la plus puissante que l'on puisse utiliser pour changer le monde »</blockquote>
+      <cite>— Nelson Mandela</cite>
+    </div>
+  </div>
+
+  <!-- Révélation pédagogique -->
+  <div class="overlay" id="overlay">
+    <div class="reveal">
+      <div class="big">⚠️</div>
+      <h2>C'était une simulation de phishing !</h2>
+      <p>Cette page est une <strong>démonstration pédagogique</strong> du club de cybersécurité. Si c'était une vraie attaque, vos identifiants seraient maintenant entre les mains d'un pirate.</p>
+      <div class="counter">
+        <span class="n" id="count">0</span>
+        <span class="lbl">personne(s) se seraient fait piéger lors de cette démo</span>
+      </div>
+      <div class="tips">
+        <h3>Comment repérer le piège&nbsp;?</h3>
+        <ul>
+          <li>Vérifiez l'adresse exacte dans la barre du navigateur.</li>
+          <li>Méfiez-vous des liens reçus par mail, SMS ou QR code.</li>
+          <li>Un cadenas HTTPS ne garantit pas que le site est authentique.</li>
+          <li>En cas de doute, tapez l'adresse officielle vous-même.</li>
+        </ul>
+      </div>
+      <p style="font-size:13px;color:#8ce99a;">✓ Rassurez-vous : aucun mot de passe n'a été enregistré ni envoyé. Tout reste dans votre navigateur.</p>
+      <button class="again" onclick="reset()">Fermer</button>
+    </div>
+  </div>
+
+<script>
+  // ===== Version SENSIBILISATION =====
+  // Aucun mot de passe n'est lu, stocké ou transmis.
+  // Le compteur enregistre UNIQUEMENT un nombre de soumissions (localStorage).
+  const KEY = 'phishguard_count';
+  function getCount(){ return parseInt(localStorage.getItem(KEY) || '0', 10); }
+  function setCount(n){ localStorage.setItem(KEY, String(n)); }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    // On n'accède PAS à la valeur du mot de passe. On vide les champs immédiatement.
+    document.getElementById('email').value = '';
+    document.getElementById('pwd').value = '';
+    const n = getCount() + 1;
+    setCount(n);
+    document.getElementById('count').textContent = n;
+    document.getElementById('overlay').classList.add('show');
+  });
+
+  function reset(){
+    document.getElementById('overlay').classList.remove('show');
+  }
+</script>
+</body>
+</html>
