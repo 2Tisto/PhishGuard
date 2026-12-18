@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard — Tableau de bord anonyme</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a2e;
+      --card-border: #1e2d4d;
+      --text: #e6edf7;
+      --muted: #9fb0cc;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #152342 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 56px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .title-group h1 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin-bottom: 4px;
+    }
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .notice {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+    .stat-value.accent { color: var(--accent); }
+    .stat-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-header h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      background: #182540;
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #213257; }
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.2); }
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0c1426;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+    .log-tag {
+      color: var(--warn);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 24px 12px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="title-group">
+        <h1>PhishGuard — Tableau de bord</h1>
+        <p>Suivi en temps réel des clics de simulation (100 % anonyme)</p>
+      </div>
+      <div class="live-pill"><span class="dot"></span> En direct (local)</div>
+    </header>
+
+    <div class="notice">
+      <strong>Mode sensibilisation strict :</strong> seul le nombre de clics sur le bouton de connexion et l'horodatage anonyme sont enregistrés localement dans le navigateur. Aucun identifiant, mot de passe ou adresse IP n'est lu ni stocké.
+    </div>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">Clics sur « Se connecter »</div>
+        <div id="total-count" class="stat-value accent">0</div>
+        <div class="stat-sub">Redirigés vers la page de sensibilisation</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Dernier clic enregistré</div>
+        <div id="last-time" class="stat-value" style="font-size: 1.8rem; padding-top: 8px;">—</div>
+        <div class="stat-sub">Heure locale du navigateur</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Données personnelles collectées</div>
+        <div class="stat-value" style="color: var(--ok);">0</div>
+        <div class="stat-sub">Aucun identifiant, aucun mot de passe</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Historique anonyme des clics</h2>
+        <div class="btn-row">
+          <button type="button" id="refresh-btn">Actualiser</button>
+          <button type="button" id="reset-btn" class="danger">Réinitialiser</button>
+        </div>
+      </div>
+      <ul id="event-list" class="log-list"></ul>
+    </section>
+
+    <footer>
+      PhishGuard — Démonstration pédagogique • Ouvrir via <code>python3 -m http.server 8000</code> pour la synchronisation temps réel entre onglets
+    </footer>
+  </main>
+
+  <script>
+    const COUNT_KEY = "phishguard_anon_count";
+    const EVENTS_KEY = "phishguard_anon_events";
+
+    function readState() {
+      const count = parseInt(localStorage.getItem(COUNT_KEY) || "0", 10) || 0;
+      let events = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]");
+        if (Array.isArray(parsed)) events = parsed;
+      } catch (_) {}
+      return { count, events };
+    }
+
+    function render() {
+      const { count, events } = readState();
+      document.getElementById("total-count").textContent = String(count);
+      document.getElementById("last-time").textContent = events.length > 0 ? events[0] : "—";
+
+      const list = document.getElementById("event-list");
+      list.innerHTML = "";
+      if (events.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "Aucun clic enregistré pour le moment.";
+        list.appendChild(li);
+        return;
+      }
+
+      events.forEach((ts, idx) => {
+        const li = document.createElement("li");
+        li.className = "log-item";
+
+        const left = document.createElement("span");
+        left.textContent = `Simulation #${count - idx} — Clic anonyme redirigé vers sensibilisation.html`;
+
+        const right = document.createElement("span");
+        right.className = "log-tag";
+        right.textContent = ts;
+
+        li.appendChild(left);
+        li.appendChild(right);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", render);
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      localStorage.setItem(COUNT_KEY, "0");
+      localStorage.setItem(EVENTS_KEY, "[]");
+      render();
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === COUNT_KEY || e.key === EVENTS_KEY) render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

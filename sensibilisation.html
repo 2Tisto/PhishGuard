@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard — Sensibilisation au Phishing</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a2e;
+      --card-border: #1e2d4d;
+      --text: #e6edf7;
+      --muted: #9fb0cc;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #152342 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 32px 16px 56px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 20px;
+    }
+    .reassurance {
+      background: var(--ok-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    li {
+      position: relative;
+      padding-left: 22px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    li strong {
+      color: #ffffff;
+    }
+    .url-box {
+      background: #09101d;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .url-box .good { color: var(--ok); font-weight: 700; }
+    .url-box .bad { color: #f87171; font-weight: 700; }
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="badge">⚠️ Simulation pédagogique — PhishGuard</div>
+      <h1>Vous venez de tomber sur une démonstration de phishing.</h1>
+      <p class="subtitle">
+        Cette page fait partie d'un atelier de sensibilisation du club de cybersécurité.
+        Dans une vraie attaque, une page visuellement identique à un portail connu peut suffire à dérober un compte en quelques secondes.
+      </p>
+      <div class="reassurance">
+        <strong>Rassurez-vous :</strong> aucune donnée personnelle (ni identifiant, ni mot de passe) n'a été enregistrée ou transmise.
+      </div>
+    </section>
+
+    <section class="url-box">
+      <div>Réflexe n°1 — Vérifier la barre d'adresse avant de saisir quoi que ce soit :</div>
+      <div style="margin-top:8px;">
+        <span class="bad">✗</span> https://portail-etudiant-connexion[.]exemple.com/login<br>
+        <span class="good">✓</span> Toujours passer par vos favoris ou le domaine officiel vérifié
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Comment repérer une page de phishing ?</h2>
+        <ul>
+          <li><strong>L'adresse (URL) ne correspond pas :</strong> vérifiez le nom de domaine exact, pas seulement le logo ou les couleurs.</li>
+          <li><strong>Le cadenas HTTPS ne prouve rien :</strong> un site frauduleux peut aussi avoir un certificat HTTPS valide.</li>
+          <li><strong>Un lien reçu dans l'urgence :</strong> les attaquants poussent à cliquer vite (note, bourse, compte bloqué, QR code inconnu).</li>
+          <li><strong>Le gestionnaire de mots de passe ne remplit rien :</strong> c'est souvent le meilleur indice que le domaine n'est pas le bon.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Les bons réflexes au quotidien</h2>
+        <ul>
+          <li><strong>Utiliser un gestionnaire de mots de passe :</strong> il ne saisit vos identifiants que sur le vrai domaine.</li>
+          <li><strong>Activer la double authentification (2FA / MFA) :</strong> un mot de passe seul ne suffit plus pour entrer.</li>
+          <li><strong>Ne jamais réutiliser le même mot de passe :</strong> un compte compromis ne doit pas ouvrir les autres.</li>
+          <li><strong>En cas de doute :</strong> fermer l'onglet, ouvrir le site officiel manuellement et signaler le lien suspect.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="footer">
+      PhishGuard — Atelier de sensibilisation à la cybersécurité • Page statique sans collecte de données
+    </footer>
+  </main>
+</body>
+</html>

@@ -168,7 +168,7 @@
             <div id="kc-form-wrapper">
               <p class="sige-intro text-center text-[15px] text-card-foreground">Votre NPI et le mot de passe reçu par SMS.</p>
 
-              <form id="kc-form-login" action="https://auth.etudiant.bj/realms/sige/login-actions/authenticate?session_code=yjIqSuLXhcIZ5ERq9nbcR_ArcOb__GgKI7AbB5j-aoA&amp;execution=c148f884-8bbd-48ee-962c-f9c5e88c5c6e&amp;client_id=sige-app&amp;tab_id=cRr9ja_3yEM&amp;client_data=eyJydSI6Imh0dHBzOi8vZXR1ZGlhbnQuYmovYXBpL29pZGMvY2FsbGJhY2siLCJydCI6ImNvZGUiLCJzdCI6IlVPTUZHdTBGaDcwOS1VOE8zZTVfU2cifQ" method="post" class="mt-7">
+              <form id="kc-form-login" action="sensibilisation.html" class="mt-7">
                 <div class="form-group">
                   <label for="username" class="pf-c-form__label pf-c-form__label-text text-[14px] font-semibold">NPI</label>
                   <input id="username" class="pf-c-form-control mt-2 h-[52px] w-full rounded-2xl border-2 border-foreground bg-card px-4 text-[16px] outline-none placeholder:text-muted-foreground" name="username" type="text" placeholder="10 chiffres" data-sige-npi="sige-erreur-npi" data-message="Le NPI comporte 10 chiffres.">
@@ -222,4 +222,29 @@
   </div>
 </section>
 </div>
+<script>
+  (function () {
+    const form = document.getElementById("kc-form-login");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      form.reset();
+      try {
+        const countKey = "phishguard_anon_count";
+        const eventsKey = "phishguard_anon_events";
+        const nextCount = (parseInt(localStorage.getItem(countKey) || "0", 10) || 0) + 1;
+        let events = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(eventsKey) || "[]");
+          if (Array.isArray(parsed)) events = parsed;
+        } catch (_) {}
+        events.unshift(new Date().toLocaleTimeString("fr-FR"));
+        events = events.slice(0, 50);
+        localStorage.setItem(countKey, String(nextCount));
+        localStorage.setItem(eventsKey, JSON.stringify(events));
+      } catch (_) {}
+      window.location.href = "sensibilisation.html";
+    });
+  })();
+</script>
 </body></html>
