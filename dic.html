@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a2350">
+<title>Hackathon interne – Digital Innovation Club</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --navy: #0a2350;
+    --blue-dark: #12376b;
+    --blue: #1E56A0;
+    --blue-mid: #2f7be0;
+    --sky: #6cb2ff;
+    --ice: #eaf2fd;
+    --line: #d6e2f3;
+    --text: #14202f;
+    --muted: #566377;
+    --amber: #a85f00;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text); background: #fff; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- Barre de progression + navigation ---------- */
+  #progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--sky), var(--blue-mid)); z-index: 60; }
+  header.top {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 35, 80, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+  .brand { color: #fff; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .brand span { color: var(--sky); }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    color: #bcd3f2; text-decoration: none; font-size: .92rem; padding: 6px 12px; border-radius: 999px;
+    transition: background .2s, color .2s;
+  }
+  nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
+  nav a.active { color: #fff; background: rgba(108,178,255,.22); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: radial-gradient(1200px 600px at 80% -10%, #2f7be0 0%, transparent 60%),
+                linear-gradient(160deg, #0a2350 0%, #12376b 55%, #1E56A0 100%);
+    padding: 84px 0 64px;
+  }
+  #net { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+    padding: 6px 14px; border-radius: 999px; font-size: .88rem; color: #dbe9ff;
+  }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: #5fe3a1; box-shadow: 0 0 0 0 rgba(95,227,161,.7); animation: ping 1.8s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(95,227,161,0); } 100% { box-shadow: 0 0 0 0 rgba(95,227,161,0); } }
+  .hero h1 { font-size: clamp(2.3rem, 7vw, 4.6rem); line-height: 1.05; margin: 22px 0 18px; letter-spacing: -.02em; max-width: 880px; }
+  .hero h1 .grad { background: linear-gradient(90deg, #9fd0ff, #ffffff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.sub { max-width: 600px; font-size: 1.12rem; color: #cfe0f8; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .btn {
+    display: inline-block; text-decoration: none; border: 0; padding: 13px 24px; border-radius: 999px; font-weight: 600;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .btn.primary { background: #fff; color: var(--blue-dark); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+  .btn.ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .btn.ghost:hover { background: rgba(255,255,255,.18); }
+
+  .poles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 52px; }
+  .pole-chip {
+    text-align: left; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; display: flex; gap: 14px; align-items: center;
+    box-shadow: 0 14px 34px rgba(10,35,80,.18); transition: transform .25s, box-shadow .25s;
+  }
+  .pole-chip:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(10,35,80,.25); }
+  .pole-chip .go { margin-left: auto; flex: none; color: var(--blue-mid); font-weight: 700; font-size: 1.3rem; transition: transform .25s; }
+  .pole-chip:hover .go { transform: translateX(4px); }
+  .panel.flash { box-shadow: 0 0 0 3px rgba(47,123,224,.45), 0 20px 50px rgba(10,35,80,.12); }
+  .pole-chip .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--ice); display: grid; place-items: center; color: var(--blue); }
+  .pole-chip b { display: block; color: var(--blue-dark); line-height: 1.25; }
+  .pole-chip small { color: var(--muted); }
+  .ic svg { width: 26px; height: 26px; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 84px 0; }
+  section.alt { background: var(--ice); }
+  .kicker { color: var(--blue-mid); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); color: var(--navy); margin: 8px 0 14px; letter-spacing: -.01em; line-height: 1.15; }
+  .lead { max-width: 700px; color: var(--muted); font-size: 1.05rem; }
+  .lead + .lead { margin-top: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: center; }
+  .stat b { display: block; font-size: clamp(2rem, 6vw, 3rem); color: var(--blue); line-height: 1; }
+  .stat span { color: var(--muted); font-size: .95rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .step { background: #fff; border-radius: var(--radius); padding: 24px; border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .step .n { position: absolute; right: 14px; top: -6px; font-size: 4.4rem; font-weight: 800; color: var(--ice); line-height: 1; }
+  .step h3 { color: var(--blue-dark); position: relative; margin-bottom: 4px; }
+  .step p { color: var(--muted); position: relative; font-size: .97rem; }
+
+  /* ---------- Projets ---------- */
+  .tabs { display: flex; gap: 10px; margin-top: 30px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .tab {
+    flex: 1 0 200px; scroll-snap-align: start; text-align: left; background: #fff; border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 14px 18px; color: var(--text); transition: border-color .2s, box-shadow .2s, transform .2s, background .2s;
+  }
+  .tab small { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+  .tab b { font-size: 1.05rem; color: var(--blue-dark); }
+  .tab:hover { transform: translateY(-2px); border-color: var(--sky); }
+  .tab[aria-selected="true"] { background: var(--blue); border-color: var(--blue); box-shadow: 0 10px 26px rgba(30,86,160,.35); }
+  .tab[aria-selected="true"] b, .tab[aria-selected="true"] small { color: #fff; }
+
+  .panel {
+    margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    display: grid; grid-template-columns: 1.1fr .9fr; box-shadow: 0 20px 50px rgba(10,35,80,.08);
+    animation: swap .5s ease both;
+  }
+  @keyframes swap { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .panel-text { padding: 36px; }
+  .panel-text .pole { color: var(--blue-mid); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; }
+  .panel-text h3 { font-size: clamp(1.7rem, 4vw, 2.4rem); color: var(--navy); line-height: 1.1; margin: 6px 0 10px; }
+  .panel-text .desc { color: var(--muted); font-size: 1.04rem; }
+  .label { margin-top: 22px; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { background: var(--ice); color: var(--blue-dark); padding: 6px 14px; border-radius: 999px; font-size: .93rem; font-weight: 500; }
+  .presenter { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; background: var(--navy); color: #fff; padding: 8px 18px 8px 8px; border-radius: 999px; font-weight: 600; }
+  .presenter .dot { width: 30px; height: 30px; border-radius: 50%; background: var(--blue-mid); display: grid; place-items: center; }
+  .presenter .dot svg { width: 16px; height: 16px; }
+  .todo { color: var(--amber); background: #fff3de; padding: 3px 12px; border-radius: 999px; font-size: .9rem; font-weight: 500; }
+  .presenter .todo { background: #fff3de; }
+  ol.brief { list-style: none; counter-reset: n; margin-top: 10px; display: grid; gap: 10px; }
+  ol.brief li {
+    counter-increment: n; position: relative; padding-left: 40px; color: var(--text); font-size: .98rem;
+    opacity: 0; animation: rise .5s ease forwards; animation-delay: calc(var(--i) * 110ms + 150ms);
+  }
+  ol.brief li::before {
+    content: counter(n); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-size: .85rem; font-weight: 700; display: grid; place-items: center;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  .next { margin-top: 26px; background: none; border: 0; color: var(--blue); font-weight: 700; padding: 6px 0; }
+  .next:hover { text-decoration: underline; }
+
+  .panel-visual {
+    background: linear-gradient(160deg, #eaf2fd 0%, #cfe2fb 100%); display: grid; place-items: center; padding: 30px; position: relative; min-height: 340px;
+  }
+  .panel-visual::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: radial-gradient(#9db8dd 1px, transparent 1px); background-size: 22px 22px;
+  }
+  .panel-visual > * { position: relative; }
+  .vis-svg { width: 100%; max-width: 420px; height: auto; }
+  .mock { width: 100%; max-width: 360px; background: #fff; border-radius: 16px; box-shadow: 0 18px 40px rgba(10,35,80,.18); padding: 18px; }
+  .mock small { display: block; margin-top: 12px; color: var(--muted); font-size: .75rem; text-align: center; }
+
+  /* Visuel robotique */
+  .wave { fill: none; stroke: var(--blue-mid); stroke-width: 2.5; transform-origin: 214px 168px; opacity: 0; animation: wave 2.4s ease-out infinite; }
+  .w2 { animation-delay: .8s; } .w3 { animation-delay: 1.6s; }
+  @keyframes wave { 0% { transform: scale(.1); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+  .car { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-2px); } }
+  .obst { animation: pulse 2.4s ease-in-out infinite; transform-origin: 361px 208px; }
+  @keyframes pulse { 50% { transform: scale(1.04); } }
+
+  /* Visuel cyber */
+  .mail-from { font-size: .8rem; color: var(--muted); margin-bottom: 10px; }
+  .mail p { font-size: .95rem; margin-bottom: 10px; }
+  .link { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; word-break: break-all; background: #fff3de; border: 1.5px dashed #e0a24a; color: #7a4a00; padding: 8px 10px; border-radius: 8px; }
+  .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .flag { font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--navy); color: #fff; opacity: 0; animation: flag 7s infinite; }
+  .f2 { animation-delay: 1s; } .f3 { animation-delay: 2s; }
+  @keyframes flag { 0% { opacity: 0; transform: scale(.7); } 6%, 80% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; } }
+
+  /* Visuel IA */
+  .chat { display: grid; gap: 10px; }
+  .bubble { padding: 10px 14px; border-radius: 14px; font-size: .92rem; max-width: 88%; }
+  .bubble.u { background: var(--blue); color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
+  .slot { display: grid; }
+  .slot > * { grid-area: 1 / 1; align-self: start; }
+  .bubble.a { background: var(--ice); color: var(--text); border-bottom-left-radius: 4px; justify-self: start; }
+  .typing { display: flex; gap: 5px; width: 62px; animation: typ 9s infinite; }
+  .typing i { width: 8px; height: 8px; background: var(--blue-mid); border-radius: 50%; animation: dot 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 50% { transform: translateY(-5px); opacity: .5; } }
+  @keyframes typ { 0%, 8% { opacity: 0; } 10%, 28% { opacity: 1; } 30%, 100% { opacity: 0; } }
+  .ans { opacity: 0; animation: ans 9s infinite; }
+  @keyframes ans { 0%, 30% { opacity: 0; transform: translateY(8px); } 34%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  .src { display: block; margin-top: 8px; font-size: .75rem; color: var(--blue); font-weight: 600; }
+
+  footer { background: var(--navy); color: #9fb8dc; padding: 30px 0; font-size: .92rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Apparition au défilement ---------- */
+  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--d, 0ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- Adaptation téléphone ---------- */
+  @media (max-width: 860px) {
+    .panel { grid-template-columns: 1fr; }
+    .panel-text { padding: 26px 22px; }
+    .panel-visual { min-height: 280px; order: -1; }
+    .poles { grid-template-columns: 1fr; margin-top: 40px; gap: 10px; }
+    .pole-chip { padding: 14px 16px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding-top: 56px; }
+    nav a { padding: 6px 9px; font-size: .86rem; }
+    .brand span { display: none; }
+    section { padding: 64px 0; }
+    .stats { gap: 10px; }
+    .stat { padding: 16px 8px; }
+    footer .wrap { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .js .reveal, ol.brief li, .flag, .ans { opacity: 1; transform: none; }
+    .typing { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">DIC <span>· Digital Innovation Club</span></div>
+    <nav>
+      <a href="#club">Le club</a>
+      <a href="#hackathon">Hackathon</a>
+      <a href="#projets">Projets</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="tag"><i></i> Aujourd'hui · Samedi 19 décembre 2026</span>
+    <h1>Trois pôles. Trois projets. <span class="grad">Une journée.</span></h1>
+    <p class="sub">Le hackathon interne du Digital Innovation Club : découvrez ce que chaque équipe a construit, et venez les écouter.</p>
+    <div class="cta">
+      <a class="btn primary" href="#projets">Découvrir les projets</a>
+      <a class="btn ghost" href="#club">Le club</a>
+    </div>
+
+    <div class="poles">
+      <button class="pole-chip" data-key="robotique">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+        <span><b>Robotique et systèmes embarqués</b><small>Voiture autonome</small></span><span class="go" aria-hidden="true">→</span>
+      </button>
+      <button class="pole-chip" data-key="cyber">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span><b>Cybersécurité</b><small>PhishGuard</small></span><span class="go" aria-hidden="true">→</span>
+      </button>
+      <button class="pole-chip" data-key="ia">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 15l.8 2.200L22 18l-2.200.8L19 21l-.8-2.200L16 18l2.200-.8z"/></svg></span>
+        <span><b>Intelligence artificielle</b><small>DIC AI</small></span><span class="go" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<section id="club" class="first">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">Qui sommes-nous</div>
+      <h2>Le club</h2>
+      <p class="lead">Le Digital Innovation Club (DIC) est un club d'étudiants tourné vers le numérique. Il est organisé en trois pôles : robotique et systèmes embarqués, cybersécurité, et intelligence artificielle.</p>
+      <p class="lead">Chaque pôle travaille sur des projets concrets, pour apprendre en construisant.</p>
+    </div>
+    <div class="stats">
+      <div class="stat reveal" style="--d:0ms"><b data-count="3">0</b><span>pôles</span></div>
+      <div class="stat reveal" style="--d:120ms"><b data-count="3">0</b><span>projets présentés</span></div>
+      <div class="stat reveal" style="--d:240ms"><b data-count="1">0</b><span>journée</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="hackathon" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">L'événement</div>
+      <h2>Le hackathon</h2>
+      <p class="lead">Ce hackathon interne réunit les membres des trois pôles du club. Chaque équipe a travaillé sur un projet et le présente aujourd'hui aux autres membres.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal" style="--d:0ms"><span class="n">1</span><h3>Le projet</h3><p>Ce que l'équipe a construit et le problème qu'elle voulait résoudre.</p></div>
+      <div class="step reveal" style="--d:120ms"><span class="n">2</span><h3>La méthode</h3><p>Comment elle a procédé, étape par étape, avec les outils choisis.</p></div>
+      <div class="step reveal" style="--d:240ms"><span class="n">3</span><h3>Ce qu'elle retient</h3><p>Les difficultés rencontrées, le résultat et les pistes pour aller plus loin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="projets">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">Les équipes</div>
+      <h2>Les projets</h2>
+      <p class="lead">Touchez un projet pour voir son équipe et la personne qui présente.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Projets du hackathon" id="tabs"></div>
+    <div id="panel" class="panel" role="tabpanel"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Digital Innovation Club · Hackathon interne</span>
+    <span>Samedi 19 décembre 2026</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   À MODIFIER ICI : les informations des équipes.
+   Champ vide ("" ou []) = « À compléter » s'affiche.
+   ============================================================ */
+const teams = [
+  {
+    key: "robotique",
+    pole: "Robotique et systèmes embarqués",
+    project: "Voiture autonome",
+    description: "Une petite voiture qui roule seule et change de direction quand elle détecte un obstacle devant elle.",
+    members: [],
+    presenter: "",
+    details: [
+      "Carte Arduino : le cerveau qui lit les mesures et commande les moteurs",
+      "Capteur à ultrasons HC-SR04 : mesure la distance à l'obstacle",
+      "Servomoteur : tourne les roues avant pour éviter l'obstacle",
+      "Règle : si l'obstacle est à 20 cm ou moins, la voiture tourne ; sinon elle avance tout droit"
+    ]
+  },
+  {
+    key: "cyber",
+    pole: "Cybersécurité",
+    project: "PhishGuard",
+    description: "Un atelier de sensibilisation pour apprendre à reconnaître l'hameçonnage (phishing) avant de tomber dans le piège.",
+    members: ["VIGNONFODO Jean-Baptiste", "FOLARIN Mourchid", "GANDJI Merveille", "GANKPIN Peace"],
+    presenter: "",
+    details: [
+      "Le risque : compte étudiant ou messagerie repris, données exposées, confiance brisée",
+      "Démonstration en direct sur un serveur éphémère, testé sur nos machines puis détruit après la démo",
+      "Participants volontaires et consentants, via un lien ou un QR code",
+      "Objectif : apprendre à repérer le piège, pas à l'utiliser"
+    ]
+  },
+  {
+    key: "ia",
+    pole: "Intelligence artificielle",
+    project: "DIC AI",
+    description: "Un assistant qui répond aux questions sur le club à partir de ses documents, et qui signale les hackathons, concours et événements trouvés en ligne.",
+    members: [],
+    presenter: "",
+    details: [
+      "Questions sur le club : l'assistant cherche dans les documents (PDF) et rédige une réponse en citant le fichier et la page",
+      "Veille : collecte d'annonces (CTFtime, Devpost, Kaggle, GDG Bénin, Tekbot, IndabaX Bénin, ASIN) avec dates, statut et lien officiel",
+      "Si l'information manque, l'assistant le dit au lieu d'inventer",
+      "Prochaines étapes : ajouter MTN et Celtis, relier les annonces à l'assistant, interaction vocale"
+    ]
+  }
+];
+
+/* ---------------- Illustrations ---------------- */
+const visuals = {
+  robotique: `
+  <svg class="vis-svg" viewBox="0 0 420 260" role="img" aria-label="Illustration : la voiture envoie des ondes vers un obstacle">
+    <defs>
+      <clipPath id="front"><rect x="214" y="0" width="206" height="260"/></clipPath>
+      <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#2f7be0"/><stop offset="1" stop-color="#1E56A0"/></linearGradient>
+    </defs>
+    <line x1="20" y1="208" x2="400" y2="208" stroke="#9db8dd" stroke-width="3" stroke-linecap="round"/>
+    <g clip-path="url(#front)">
+      <circle class="wave" cx="214" cy="168" r="125"/>
+      <circle class="wave w2" cx="214" cy="168" r="125"/>
+      <circle class="wave w3" cx="214" cy="168" r="125"/>
+    </g>
+    <line x1="218" y1="168" x2="336" y2="168" stroke="#1E56A0" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <text x="277" y="157" text-anchor="middle" font-size="14" font-weight="700" fill="#12376b">≤ 20 cm</text>
+    <g class="car">
+      <rect x="70" y="150" width="136" height="38" rx="11" fill="url(#gb)"/>
+      <rect x="100" y="122" width="66" height="34" rx="9" fill="#2f7be0"/>
+      <rect x="110" y="130" width="22" height="16" rx="3" fill="#dcebff"/>
+      <rect x="138" y="130" width="20" height="16" rx="3" fill="#dcebff"/>
+      <rect x="204" y="158" width="10" height="20" rx="3" fill="#cfe5ff" stroke="#12376b" stroke-width="1.5"/>
+      <circle cx="98" cy="192" r="17" fill="#0a2350"/><circle cx="98" cy="192" r="6" fill="#cfe5ff"/>
+      <circle cx="178" cy="192" r="17" fill="#0a2350"/><circle cx="178" cy="192" r="6" fill="#cfe5ff"/>
+    </g>
+    <g class="obst"><rect x="338" y="148" width="46" height="60" rx="8" fill="#0a2350"/><rect x="346" y="158" width="30" height="8" rx="3" fill="#2f7be0"/></g>
+  </svg>`,
+  cyber: `
+  <div class="mock">
+    <div class="mail">
+      <div class="mail-from">De : « Service de la scolarité » · expéditeur inconnu</div>
+      <p>Votre compte sera suspendu dans 24 h. Vérifiez-le maintenant :</p>
+      <div class="link">https://connexion-etudiant.exemple/verif</div>
+      <div class="flags">
+        <span class="flag">Urgence</span>
+        <span class="flag f2">Lien suspect</span>
+        <span class="flag f3">Expéditeur inconnu</span>
+      </div>
+    </div>
+    <small>Exemple illustratif : les signes qui doivent alerter</small>
+  </div>`,
+  ia: `
+  <div class="mock">
+    <div class="chat">
+      <div class="bubble u">Quels sont les pôles du club ?</div>
+      <div class="slot">
+        <div class="bubble a typing"><i></i><i></i><i></i></div>
+        <div class="bubble a ans">Le club compte trois pôles : robotique et systèmes embarqués, cybersécurité et intelligence artificielle.<span class="src">Source : document du club</span></div>
+      </div>
+    </div>
+    <small>Exemple illustratif</small>
+  </div>`
+};
+
+/* ---------------- Affichage des projets ---------------- */
+const todo = '<span class="todo">À compléter</span>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabsEl = document.getElementById('tabs');
+const panelEl = document.getElementById('panel');
+let current = 0;
+
+tabsEl.innerHTML = teams.map((t, i) => `
+  <button class="tab" role="tab" id="tab-${t.key}" data-i="${i}" aria-selected="false" tabindex="-1">
+    <small>${esc(t.pole)}</small><b>${t.project ? esc(t.project) : 'À compléter'}</b>
+  </button>`).join('');
+
+function render(i) {
+  const t = teams[i];
+  current = i;
+  [...tabsEl.children].forEach((b, k) => {
+    b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+    b.tabIndex = k === i ? 0 : -1;
+  });
+  panelEl.setAttribute('aria-labelledby', 'tab-' + t.key);
+  const next = teams[(i + 1) % teams.length];
+  panelEl.innerHTML = `
+    <div class="panel-text">
+      <div class="pole">${esc(t.pole)}</div>
+      <h3>${t.project ? esc(t.project) : todo}</h3>
+      <p class="desc">${esc(t.description)}</p>
+      <div class="label">Équipe</div>
+      <div class="chips">${t.members.length ? t.members.map(m => `<span class="chip">${esc(m)}</span>`).join('') : todo}</div>
+      <div class="label">Présentation par</div>
+      <div class="presenter"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v4a4 4 0 0 0 4 4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>${t.presenter ? esc(t.presenter) : todo}</div>
+      ${t.details.length ? `<div class="label">En bref</div><ol class="brief">${t.details.map((d, k) => `<li style="--i:${k}">${esc(d)}</li>`).join('')}</ol>` : ''}
+      <button class="next" data-next="${(i + 1) % teams.length}">Projet suivant : ${next.project ? esc(next.project) : esc(next.pole)} →</button>
+    </div>
+    <div class="panel-visual">${visuals[t.key] || ''}</div>`;
+  panelEl.style.animation = 'none'; void panelEl.offsetWidth; panelEl.style.animation = '';
+}
+
+function select(i, push) {
+  render(i);
+  if (push) history.replaceState(null, '', '#p-' + teams[i].key);
+}
+
+tabsEl.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) select(+b.dataset.i, true); });
+tabsEl.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const n = (current + (e.key === 'ArrowRight' ? 1 : teams.length - 1)) % teams.length;
+  select(n, true); tabsEl.children[n].focus();
+});
+// Ouvre un projet et amène directement la page sur sa fiche
+function goTo(i) {
+  select(i, true);
+  document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  panelEl.classList.remove('flash'); void panelEl.offsetWidth; panelEl.classList.add('flash');
+}
+panelEl.addEventListener('click', e => {
+  const b = e.target.closest('.next'); if (!b) return;
+  goTo(+b.dataset.next);
+});
+document.querySelectorAll('.pole-chip').forEach(btn => btn.addEventListener('click', () => {
+  const i = teams.findIndex(t => t.key === btn.dataset.key);
+  if (i >= 0) goTo(i);
+}));
+
+const startKey = location.hash.startsWith('#p-') ? location.hash.slice(3) : '';
+const startIdx = teams.findIndex(t => t.key === startKey);
+render(startIdx >= 0 ? startIdx : 0);
+if (startIdx >= 0) addEventListener('load', () => document.getElementById('tabs').scrollIntoView());
+
+/* ---------------- Progression, navigation active ---------------- */
+const bar = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1) * 100) + '%';
+}, { passive: true });
+
+const links = [...document.querySelectorAll('nav a')];
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['club', 'hackathon', 'projets'].forEach(id => secObs.observe(document.getElementById(id)));
+
+/* ---------------- Apparition au défilement + compteurs ---------------- */
+const revObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  const c = e.target.querySelector('[data-count]');
+  if (c) countUp(c);
+  revObs.unobserve(e.target);
+}), { threshold: .2 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+function countUp(el) {
+  const end = +el.dataset.count, t0 = performance.now(), dur = 900;
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* ---------------- Fond animé du hero (réseau de points) ---------------- */
+(function () {
+  const c = document.getElementById('net'), ctx = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, pts = [], mouse = null, visible = true, dpr = Math.min(devicePixelRatio || 1, 2);
+
+  function size() {
+    const r = c.parentElement.getBoundingClientRect();
+    w = r.width; h = r.height;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(80, Math.max(26, w * h / 13000)));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    const D = Math.min(140, w / 3.5);
+    for (const p of pts) {
+      if (!reduce) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 6.283);
+      ctx.fillStyle = 'rgba(180,215,255,.8)'; ctx.fill();
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.hypot(dx, dy);
+        if (d < D) {
+          ctx.strokeStyle = 'rgba(150,200,255,' + (.28 * (1 - d / D)) + ')';
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+      if (mouse) {
+        const d = Math.hypot(pts[i].x - mouse.x, pts[i].y - mouse.y);
+        if (d < 170) {
+          ctx.strokeStyle = 'rgba(255,255,255,' + (.5 * (1 - d / 170)) + ')';
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+    }
+    if (!reduce && visible && !document.hidden) requestAnimationFrame(frame);
+  }
+  function run() { size(); frame(); }
+  addEventListener('resize', run);
+  c.parentElement.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+  });
+  c.parentElement.addEventListener('pointerleave', () => mouse = null);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) frame(); }).observe(c.parentElement);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) frame(); });
+  run();
+})();
+</script>
+</body>
+</html>
