@@ -227,64 +227,72 @@
     </footer>
   </main>
 
-  <script>
-    const COUNT_KEY = "phishguard_anon_count";
-    const EVENTS_KEY = "phishguard_anon_events";
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
-    function readState() {
-      const count = parseInt(localStorage.getItem(COUNT_KEY) || "0", 10) || 0;
-      let events = [];
-      try {
-        const parsed = JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]");
-        if (Array.isArray(parsed)) events = parsed;
-      } catch (_) {}
-      return { count, events };
-    }
+const firebaseConfig = {
+    apiKey: "AIzaSyBTBPusmiN-cHeB2tufCBE1wbJMGyDPAcY",
+    authDomain: "phishguard-dic.firebaseapp.com",
+    databaseURL: "https://phishguard-dic-default-rtdb.firebaseio.com",
+    projectId: "phishguard-dic",
+    storageBucket: "phishguard-dic.firebasestorage.app",
+    messagingSenderId: "417818753967",
+    appId: "1:417818753967:web:f9485037901cc3664ccd5a"
+  };
 
-    function render() {
-      const { count, events } = readState();
-      document.getElementById("total-count").textContent = String(count);
-      document.getElementById("last-time").textContent = events.length > 0 ? events[0] : "—";
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const clicksRef = ref(db, 'phishingClicks');
 
-      const list = document.getElementById("event-list");
-      list.innerHTML = "";
-      if (events.length === 0) {
-        const li = document.createElement("li");
-        li.className = "empty";
-        li.textContent = "Aucun clic enregistré pour le moment.";
-        list.appendChild(li);
-        return;
-      }
+onValue(clicksRef, (snapshot) => {
+  const data = snapshot.val() || {};
+  const count = data.count || 0;
+  const lastTime = data.lastTime || "—";
+  const events = Array.isArray(data.events) ? data.events : [];
 
-      events.forEach((ts, idx) => {
-        const li = document.createElement("li");
-        li.className = "log-item";
+  document.getElementById("total-count").textContent = String(count);
+  document.getElementById("last-time").textContent = lastTime;
 
-        const left = document.createElement("span");
-        left.textContent = `Simulation #${count - idx} — Clic anonyme redirigé vers sensibilisation.html`;
+  const list = document.getElementById("event-list");
+  list.innerHTML = "";
+  if (events.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Aucun clic enregistré pour le moment.";
+    list.appendChild(li);
+    return;
+  }
 
-        const right = document.createElement("span");
-        right.className = "log-tag";
-        right.textContent = ts;
+  events.forEach((ts, idx) => {
+    const li = document.createElement("li");
+    li.className = "log-item";
 
-        li.appendChild(left);
-        li.appendChild(right);
-        list.appendChild(li);
-      });
-    }
+    const left = document.createElement("span");
+    left.textContent = `Simulation #${count - idx} — Clic anonyme redirigé vers sensibilisation.html`;
 
-    document.getElementById("refresh-btn").addEventListener("click", render);
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      localStorage.setItem(COUNT_KEY, "0");
-      localStorage.setItem(EVENTS_KEY, "[]");
-      render();
-    });
+    const right = document.createElement("span");
+    right.className = "log-tag";
+    right.textContent = ts;
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === COUNT_KEY || e.key === EVENTS_KEY) render();
-    });
+    li.appendChild(left);
+    li.appendChild(right);
+    list.appendChild(li);
+  });
+});
 
-    render();
-  </script>
+document.getElementById("refresh-btn").addEventListener("click", () => {
+  // Firebase écoute en temps réel, pas besoin de rafraîchir manuellement.
+  // On force juste un petit feedback visuel.
+  const btn = document.getElementById("refresh-btn");
+  btn.textContent = "À jour ✓";
+  setTimeout(() => (btn.textContent = "Actualiser"), 1200);
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (!confirm("Réinitialiser le compteur global pour tous les visiteurs ?")) return;
+  set(clicksRef, { count: 0, lastTime: "—", events: [] });
+});
+</script>
 </body>
 </html>

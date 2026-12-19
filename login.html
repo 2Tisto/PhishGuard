@@ -222,29 +222,40 @@
   </div>
 </section>
 </div>
-<script>
-  (function () {
-    const form = document.getElementById("kc-form-login");
-    if (!form) return;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      form.reset();
-      try {
-        const countKey = "phishguard_anon_count";
-        const eventsKey = "phishguard_anon_events";
-        const nextCount = (parseInt(localStorage.getItem(countKey) || "0", 10) || 0) + 1;
-        let events = [];
-        try {
-          const parsed = JSON.parse(localStorage.getItem(eventsKey) || "[]");
-          if (Array.isArray(parsed)) events = parsed;
-        } catch (_) {}
-        events.unshift(new Date().toLocaleTimeString("fr-FR"));
-        events = events.slice(0, 50);
-        localStorage.setItem(countKey, String(nextCount));
-        localStorage.setItem(eventsKey, JSON.stringify(events));
-      } catch (_) {}
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, runTransaction } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBTBPusmiN-cHeB2tufCBE1wbJMGyDPAcY",
+    authDomain: "phishguard-dic.firebaseapp.com",
+    databaseURL: "https://phishguard-dic-default-rtdb.firebaseio.com",
+    projectId: "phishguard-dic",
+    storageBucket: "phishguard-dic.firebasestorage.app",
+    messagingSenderId: "417818753967",
+    appId: "1:417818753967:web:f9485037901cc3664ccd5a"
+  };
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const clicksRef = ref(db, "phishingClicks");
+
+const form = document.getElementById("kc-form-login");
+if (form) {
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    form.reset();
+
+    runTransaction(clicksRef, (current) => {
+      const data = current || { count: 0, lastTime: "—", events: [] };
+      data.count = (data.count || 0) + 1;
+      data.lastTime = new Date().toLocaleTimeString("fr-FR");
+      data.events = [data.lastTime, ...(data.events || [])].slice(0, 50);
+      return data;
+    }).finally(() => {
       window.location.href = "sensibilisation.html";
     });
-  })();
+  });
+}
 </script>
 </body></html>
